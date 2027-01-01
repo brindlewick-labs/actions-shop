@@ -7,3 +7,4 @@ function orderTotal(lines) {
   return lines.reduce((sum, l) => sum + lineTotal(l.price, l.qty), 0);
 }
 module.exports = { lineTotal, orderTotal };
+// CI runs on every push to main
