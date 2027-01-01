@@ -1,6 +1,5 @@
 name: YAML lint
 
-# FAULT VERSION: two jobs here fail on purpose.
 on:
   workflow_dispatch:
   push:
@@ -27,23 +26,3 @@ jobs:
           WARNINGS: ${{ steps.yamllint.outputs.warnings }}
           ERRORS: ${{ steps.yamllint.outputs.errors }}
         run: echo "lint-action reported $ERRORS error(s) and $WARNINGS warning(s)"
-
-  lint-on-windows:
-    # Fault: Docker container actions need a Linux runner
-    runs-on: windows-latest
-    steps:
-      - name: Check out the code
-        uses: actions/checkout@v7
-      - name: Lint on Windows
-        uses: brindlewick-labs/lint-action@main
-        with:
-          path: .github/workflows
-
-  lint-missing-input:
-    # Fault: the required input "path" is not passed
-    runs-on: ubuntu-latest
-    steps:
-      - name: Check out the code
-        uses: actions/checkout@v7
-      - name: Lint without the path input
-        uses: brindlewick-labs/lint-action@main
