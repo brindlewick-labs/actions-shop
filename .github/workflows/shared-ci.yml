@@ -1,0 +1,35 @@
+name: Shared CI
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  mapped:
+    uses: brindlewick-labs/ci-shared/.github/workflows/node-ci.yml@main
+    with:
+      node-version: '22'
+      environment: staging
+    secrets:
+      REPORT_TOKEN: ${{ secrets.REPORT_TOKEN }}
+
+  inherited:
+    uses: brindlewick-labs/ci-shared/.github/workflows/node-ci.yml@main
+    with:
+      node-version: '24'
+      environment: staging
+    secrets: inherit
+
+  report:
+    needs: [mapped, inherited]
+    runs-on: ubuntu-latest
+    steps:
+      - name: Read the outputs of the reusable workflow
+        env:
+          MAPPED_ARTIFACT: ${{ needs.mapped.outputs.artifact-name }}
+          INHERITED_ARTIFACT: ${{ needs.inherited.outputs.artifact-name }}
+        run: |
+          echo "mapped call uploaded:    $MAPPED_ARTIFACT"
+          echo "inherited call uploaded: $INHERITED_ARTIFACT"
