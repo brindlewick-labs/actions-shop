@@ -1,0 +1,39 @@
+name: Actions demo
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - '.github/actions/**'
+      - '.github/workflows/actions-demo.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  test-and-summarize:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out the code
+        uses: actions/checkout@v7
+
+      - name: Set up and test (local composite action)
+        id: setup-test
+        uses: ./.github/actions/setup-test
+        with:
+          node-version: '22'
+
+      - name: Write the summary (JavaScript action)
+        id: summary
+        uses: brindlewick-labs/summary-action@main
+        with:
+          title: actions-shop unit tests
+          results-file: ${{ steps.setup-test.outputs.results-file }}
+
+      - name: Read the outputs of both actions
+        env:
+          TEST_COUNT: ${{ steps.setup-test.outputs.test-count }}
+          TOTAL: ${{ steps.summary.outputs.total }}
+          STATUS: ${{ steps.summary.outputs.status }}
+        run: echo "composite test-count=$TEST_COUNT | summary-action total=$TOTAL status=$STATUS"

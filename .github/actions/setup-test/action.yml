@@ -1,0 +1,33 @@
+name: 'Set up and test'
+description: 'Sets up Node.js with the npm cache, installs dependencies, runs the unit tests and writes test-results.json'
+inputs:
+  node-version:
+    description: 'Node.js version to test with'
+    required: false
+    default: '22'
+outputs:
+  test-count:
+    description: 'Number of tests that ran'
+    value: ${{ steps.count.outputs.test-count }}
+  results-file:
+    description: 'Path of the JSON file with passed, failed and skipped counts'
+    value: ${{ steps.count.outputs.results-file }}
+runs:
+  using: 'composite'
+  steps:
+    - name: Set up Node.js ${{ inputs.node-version }}
+      uses: actions/setup-node@v7
+      with:
+        node-version: ${{ inputs.node-version }}
+        cache: npm
+    - name: Install dependencies
+      run: npm ci
+    - name: Run the unit tests
+      shell: bash
+      run: |
+        mkdir -p reports
+        node --test --test-reporter=spec --test-reporter-destination=stdout --test-reporter=tap --test-reporter-destination=reports/tap.txt
+    - name: Count the results
+      id: count
+      shell: bash
+      run: node "$GITHUB_ACTION_PATH/count-results.js" reports/tap.txt test-results.json
