@@ -1,0 +1,23 @@
+name: PR title check
+
+# VULNERABLE VERSION: the PR title is pasted into the script.
+on:
+  pull_request:
+    types: [opened, edited, synchronize, reopened]
+
+permissions:
+  contents: read
+
+jobs:
+  check-title:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check the pull request title
+        run: |
+          title="${{ github.event.pull_request.title }}"
+          echo "Checking title: $title"
+          if [[ "$title" =~ ^(feat|fix|docs|chore): ]]; then
+            echo "Title follows the convention"
+          else
+            echo "::warning::Title should start with feat:, fix:, docs: or chore:"
+          fi
