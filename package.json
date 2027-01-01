@@ -5,7 +5,9 @@
   "main": "index.js",
   "scripts": {
     "test": "node --test",
-    "test:integration": "node --test integration/stock.itest.js"
+    "test:integration": "node --test integration/stock.itest.js",
+    "pretest:ci": "node -e \"for (const d of ['reports', 'coverage']) require('node:fs').mkdirSync(d, { recursive: true })\"",
+    "test:ci": "node --test --experimental-test-coverage --test-reporter=spec --test-reporter-destination=stdout --test-reporter=tap --test-reporter-destination=reports/tap.txt --test-reporter=lcov --test-reporter-destination=coverage/lcov.info"
   },
   "license": "MIT",
   "dependencies": {
