@@ -1,0 +1,47 @@
+name: Deploy
+
+on:
+  workflow_dispatch:
+    inputs:
+      environment:
+        description: Where to deploy
+        type: environment
+        required: true
+
+permissions:
+  contents: read
+
+jobs:
+  without-environment:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Values a job sees without environment
+        env:
+          API_URL: ${{ vars.API_URL }}
+          DEPLOY_KEY: ${{ secrets.DEPLOY_KEY }}
+          PICKED: ${{ inputs.environment }}
+        run: |
+          echo "Input picked: $PICKED (an input alone does not attach the job to an environment)"
+          echo "API_URL=$API_URL"
+          if [ -z "$DEPLOY_KEY" ]; then
+            echo "DEPLOY_KEY is empty: this job names no environment, so environment secrets are not available"
+          fi
+
+  deploy:
+    needs: without-environment
+    runs-on: ubuntu-latest
+    environment: ${{ inputs.environment }}
+    env:
+      API_URL_JOB_LEVEL: ${{ vars.API_URL }}
+    steps:
+      - name: Values a job sees with environment
+        env:
+          API_URL: ${{ vars.API_URL }}
+          DEPLOY_KEY: ${{ secrets.DEPLOY_KEY }}
+          TARGET: ${{ inputs.environment }}
+        run: |
+          echo "Deploying to $TARGET (simulated, nothing leaves the runner)"
+          echo "API_URL in the step = $API_URL"
+          echo "API_URL in job-level env = $API_URL_JOB_LEVEL"
+          # Printed on purpose to show masking: the log shows *** instead of the value.
+          echo "DEPLOY_KEY = $DEPLOY_KEY"
