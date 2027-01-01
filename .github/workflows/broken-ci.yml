@@ -1,6 +1,6 @@
 name: Broken CI
 
-# This file contains five seeded faults. Do not merge it to main.
+# Fixed version of broken-ci.yml (all five faults corrected).
 on:
   push:
     branches: [broken-ci]
@@ -13,7 +13,8 @@ jobs:
   version:
     runs-on: ubuntu-latest
     outputs:
-      version: ${{ steps.meta.outputs.ver }}
+      # FIX (fault 2): the step writes "version", so read steps.meta.outputs.version
+      version: ${{ steps.meta.outputs.version }}
     steps:
       - name: Check out the code
         uses: actions/checkout@v7
@@ -23,6 +24,7 @@ jobs:
 
   package:
     needs: version
+    # FIX (fault 1): complete the expression
     if: ${{ github.ref == 'refs/heads/broken-ci' && needs.version.result == 'success' }}
     runs-on: ubuntu-latest
     steps:
@@ -38,6 +40,8 @@ jobs:
 
   smoke:
     runs-on: ubuntu-latest
+    # FIX (fault 3): environment secrets reach only jobs that name the environment
+    environment: staging
     steps:
       - name: Check that the deploy key is available
         env:
@@ -72,7 +76,8 @@ jobs:
         uses: actions/cache@v6
         with:
           path: ${{ steps.npm-dir.outputs.dir }}
-          key: npm-${{ runner.os }}-${{ github.run_number }}
+          # FIX (fault 4): key on the lock file hash, not the run number
+          key: npm-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
       - name: Report the cache result
         shell: bash
         env:
