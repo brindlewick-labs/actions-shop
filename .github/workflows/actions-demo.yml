@@ -26,7 +26,7 @@ jobs:
 
       - name: Write the summary (JavaScript action)
         id: summary
-        uses: brindlewick-labs/summary-action@main
+        uses: brindlewick-labs/summary-action@870355c1cc16f8f4589818c526de7b34f8d7edb1 # v1.0.0
         with:
           title: actions-shop unit tests
           results-file: ${{ steps.setup-test.outputs.results-file }}
