@@ -1,0 +1,76 @@
+name: Ops nightly check
+
+on:
+  schedule:
+    # 03:17 UTC every Monday (cron is always UTC and runs from the default branch)
+    - cron: '17 3 * * 1'
+  workflow_dispatch:
+    inputs:
+      environment:
+        description: Target environment
+        type: choice
+        options:
+          - staging
+          - production
+        default: staging
+      dry_run:
+        description: Dry run (report only, change nothing)
+        type: boolean
+        default: true
+      ticket:
+        description: Change ticket number, for example OPS-101
+        type: string
+        required: true
+  repository_dispatch:
+    types: [restock]
+
+permissions:
+  contents: read
+
+jobs:
+  nightly-check:
+    if: github.event_name != 'repository_dispatch'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Show what started this run
+        env:
+          EVENT: ${{ github.event_name }}
+          TARGET: ${{ inputs.environment || 'staging' }}
+          TICKET: ${{ inputs.ticket || 'scheduled-run' }}
+        run: echo "event=$EVENT target=$TARGET ticket=$TICKET"
+
+      - name: Compare inputs with github.event.inputs
+        env:
+          INPUTS_JSON: ${{ toJSON(inputs) }}
+          EVENT_INPUTS_JSON: ${{ toJSON(github.event.inputs) }}
+        run: |
+          echo "inputs context:"
+          echo "$INPUTS_JSON"
+          echo "github.event.inputs context:"
+          echo "$EVENT_INPUTS_JSON"
+
+      - name: Dry-run check using inputs.dry_run (boolean)
+        if: ${{ inputs.dry_run }}
+        run: echo "inputs.dry_run is the boolean true, so this step runs"
+
+      - name: Dry-run check using github.event.inputs.dry_run (string trap)
+        if: ${{ github.event.inputs.dry_run }}
+        env:
+          RAW: ${{ github.event.inputs.dry_run }}
+        run: echo "github.event.inputs.dry_run is the string '$RAW'; any non-empty string is truthy, so this step runs even for false"
+
+  restock:
+    if: github.event_name == 'repository_dispatch'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Read the restock payload
+        env:
+          EVENT_TYPE: ${{ github.event.action }}
+          SKU: ${{ github.event.client_payload.sku }}
+          QTY: ${{ github.event.client_payload.qty }}
+          PAYLOAD: ${{ toJSON(github.event.client_payload) }}
+        run: |
+          echo "event_type: $EVENT_TYPE"
+          echo "sku=$SKU qty=$QTY"
+          echo "full client_payload:"
+          echo "$PAYLOAD"
